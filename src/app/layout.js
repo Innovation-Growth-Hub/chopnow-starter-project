@@ -1,8 +1,14 @@
-import { DM_Sans } from "next/font/google";
+import { DM_Sans, Sanchez } from "next/font/google";
 import "./globals.css";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
+  subsets: ["latin"],
+});
+
+const sanchez = Sanchez({
+  variable: "--font-sanchez",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -15,7 +21,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${sanchez.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
