@@ -1,13 +1,13 @@
 export default function OrderTray({ trayItems, onUpdateQuantity, onRemoveItem, onClearTray }) {
   // TODO 1: Calculate the Subtotal using .reduce() or a loop
   // Formula: sum of (item.price * item.quantity) for all items in trayItems
-  const subtotal = 0;
+  const subtotal = trayItems.reduce((total, item) => total + Number(item.price) * item.quantity, 0);
 
   // TODO 2: Calculate Delivery Fee & Discount using JS Operators
   // Rule 1: Delivery fee is ₦1,000 (or ₦0 if tray is empty)
   // Rule 2: Promo Discount! If subtotal is >= ₦10,000, apply a 10% discount (subtotal * 0.10)
-  const deliveryFee = 0;
-  const discount = 0;
+  const deliveryFee = trayItems.length > 0 ? 1000 : 0;
+  const discount = subtotal >= 10000 ? subtotal * 0.1 : 0;
 
   // TODO 3: Calculate Grand Total
   const grandTotal = subtotal + deliveryFee - discount;
@@ -39,7 +39,7 @@ export default function OrderTray({ trayItems, onUpdateQuantity, onRemoveItem, o
           <div className="max-h-72 overflow-y-auto space-y-3 pr-1">
             {trayItems.map((item) => (
               <div
-                key={item.id}
+                key={item.id || item.name}
                 className="flex justify-between items-center bg-slate-50 p-3 rounded-lg"
               >
                 <div>
@@ -51,7 +51,7 @@ export default function OrderTray({ trayItems, onUpdateQuantity, onRemoveItem, o
 
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => onUpdateQuantity(item.id, -1)}
+                    onClick={() => onUpdateQuantity(item.name, -1)}
                     className="w-7 h-7 rounded bg-slate-200 hover:bg-slate-300 font-bold text-sm"
                   >
                     -
@@ -60,7 +60,7 @@ export default function OrderTray({ trayItems, onUpdateQuantity, onRemoveItem, o
                     {item.quantity}
                   </span>
                   <button
-                    onClick={() => onUpdateQuantity(item.id, 1)}
+                    onClick={() => onUpdateQuantity(item.name, 1)}
                     className="w-7 h-7 rounded bg-orange-100 text-orange-700 hover:bg-orange-200 font-bold text-sm"
                   >
                     +

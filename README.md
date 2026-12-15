@@ -1,4 +1,8 @@
-# ChopNow: React Capstone Challenge
+# ChopNow – Live Application
+
+**Live Demo:** https://chopnow-starter-project-tan.vercel.app/
+
+---# ChopNow: React Capstone Challenge
 
 Welcome, Dev!
 
