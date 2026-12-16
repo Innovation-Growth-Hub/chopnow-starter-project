@@ -7,24 +7,70 @@ import OrderTray from "@/components/OrderTray";
 const CATEGORIES = ["All", "Rice Dishes", "Swallow & Soups", "Local Delicacies", "Sides & Grills", "Drinks"];
 
 export default function HomePage() {
-  // TODO 1: Create state for `meals` (array), `selectedCategory` (string, default "All"),
-  // `searchQuery` (string, default ""), and `trayItems` (array, default [])
   const [meals, setMeals] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [trayItems, setTrayItems] = useState([]);
 
-  // TODO 2: Fetch data from '/menu.json' inside useEffect and save it to `meals` state
-  useEffect(() => {
-    // Write your fetch('/menu.json') logic here
-  }, []);
+  // Load menu data from the local JSON "database"
+useEffect(() => {
+  async function loadMenu() {
+    try {
+      const response = await fetch("/menu.json");
+      if (!response.ok)
+        throw new Error(`Failed to load menu: ${response.status}`);
+      const data = await response.json();
+      setMeals(data);
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
-  // TODO 3: Write a function `handleAddToOrder(meal)` that adds a meal to `trayItems`
-  // Hint: If the meal is already in `trayItems`, increase its `quantity` by 1.
-  // Otherwise, add it to the array with `quantity: 1`.
+  loadMenu();
+}, []);
 
-  // TODO 4: Filter `meals` based on `selectedCategory` AND `searchQuery`
-  const filteredMeals = meals; // Replace this with your .filter() logic
+  function handleAddToTray(meal) {
+    setTrayItems((prevItems) => {
+      const existingItem = prevItems.find((item) => item.id === meal.id);
+
+      if (existingItem) {
+        return prevItems.map((item) =>
+          item.id === meal.id ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+
+      return [...prevItems, { ...meal, quantity: 1 }];
+    });
+  }
+
+  function handleUpdateQuantity(mealId, delta) {
+    setTrayItems((prevItems) =>
+      prevItems
+        .map((item) =>
+          item.id === mealId ? { ...item, quantity: item.quantity + delta } : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  }
+
+  function handleClearTray() {
+    setTrayItems([]);
+  }
+
+  // Filter meals based on selected category and search query
+  const filteredMeals = meals.filter((meal) => {
+    const matchesCategory =
+      selectedCategory === "All" || meal.category === selectedCategory;
+
+    const query = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      query === "" ||
+      meal.name.toLowerCase().includes(query) ||
+      meal.description.toLowerCase().includes(query);
+
+    return matchesCategory && matchesSearch;
+  });
+
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
@@ -64,25 +110,44 @@ export default function HomePage() {
                   : "bg-white text-gray-600 hover:border-orange-300"
               }`}
             >
-              {category}
+              {category}     
             </button>
-          ))}
+          ))} 
         </div>
 
         {/* 2-Column Grid: Menu List (Left) & Order Tray (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* Menu Cards Grid (Takes 2 columns on desktop) */}
-          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* 
-              TODO 5: Map through `filteredMeals` and render a <FoodCard /> for each item.
-              Right now, we render one sample card so you can see how it looks!
-            */}
-            <FoodCard meal={{}} />
+          <div className="lg:col-span-2">
+            {filteredMeals.length === 0 ? (
+              <div className="bg-white rounded-xl p-10 text-center text-slate-500">
+                <p className="text-base font-semibold text-slate-700">
+                  No meals found matching your search.
+                </p>
+                <p className="text-sm mt-2">
+                  Try a different keyword or category (Abacha is always a good idea).
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {filteredMeals.map((meal) => (
+                  <FoodCard
+                    key={meal.id}
+                    meal={meal}
+                    onAddToTray={handleAddToTray}
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Order Summary Sidebar (Takes 1 column on desktop) */}
           <div className="lg:col-span-1">
-            <OrderTray trayItems={trayItems} />
+            <OrderTray
+              trayItems={trayItems}
+              onUpdateQuantity={handleUpdateQuantity}
+              onClearTray={handleClearTray}
+            />
           </div>
         </div>
       </main>

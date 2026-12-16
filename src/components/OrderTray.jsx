@@ -1,15 +1,18 @@
-export default function OrderTray({ trayItems, onUpdateQuantity, onRemoveItem, onClearTray }) {
-  // TODO 1: Calculate the Subtotal using .reduce() or a loop
-  // Formula: sum of (item.price * item.quantity) for all items in trayItems
-  const subtotal = 0;
+export default function OrderTray({
+  trayItems,
+  onUpdateQuantity = () => {},
+  onClearTray = () => {},
+}) {
+  const subtotal = trayItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
 
-  // TODO 2: Calculate Delivery Fee & Discount using JS Operators
-  // Rule 1: Delivery fee is ₦1,000 (or ₦0 if tray is empty)
-  // Rule 2: Promo Discount! If subtotal is >= ₦10,000, apply a 10% discount (subtotal * 0.10)
-  const deliveryFee = 0;
-  const discount = 0;
+  // Delivery fee is ₦1,000 when there is at least one item in the tray.
+  const deliveryFee = trayItems.length > 0 ? 1000 : 0;
+  // 10% discount for orders with subtotal >= ₦10,000.
+  const discount = subtotal >= 10000 ? subtotal * 0.1 : 0;
 
-  // TODO 3: Calculate Grand Total
   const grandTotal = subtotal + deliveryFee - discount;
 
   return (
@@ -34,8 +37,6 @@ export default function OrderTray({ trayItems, onUpdateQuantity, onRemoveItem, o
         </div>
       ) : (
         <div className="space-y-4">
-          {/* TODO 4: Map through `trayItems` and display each item's name, price, 
-              and quantity buttons (- and +) that trigger `onUpdateQuantity` */}
           <div className="max-h-72 overflow-y-auto space-y-3 pr-1">
             {trayItems.map((item) => (
               <div
@@ -45,7 +46,7 @@ export default function OrderTray({ trayItems, onUpdateQuantity, onRemoveItem, o
                 <div>
                   <h4 className="font-semibold text-sm text-slate-800">{item.name}</h4>
                   <p className="text-xs text-slate-500">
-                    ₦{item.price} x {item.quantity}
+                    ₦{item.price.toLocaleString()} x {item.quantity}
                   </p>
                 </div>
 
@@ -74,21 +75,21 @@ export default function OrderTray({ trayItems, onUpdateQuantity, onRemoveItem, o
           <div className="border-t border-slate-200 pt-4 space-y-2 text-sm">
             <div className="flex justify-between text-slate-600">
               <span>Subtotal</span>
-              <span>₦{subtotal}</span>
+              <span>₦{subtotal.toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-slate-600">
               <span>Delivery Fee</span>
-              <span>₦{deliveryFee}</span>
+              <span>₦{deliveryFee.toLocaleString()}</span>
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-green-600 font-medium">
                 <span>10% Promo Discount (Orders ₦10k+)</span>
-                <span>-₦{discount}</span>
+                <span>-₦{discount.toLocaleString()}</span>
               </div>
             )}
             <div className="flex justify-between font-extrabold text-base text-slate-900 border-t border-slate-200 pt-2">
               <span>Total</span>
-              <span>₦{grandTotal}</span>
+              <span>₦{grandTotal.toLocaleString()}</span>
             </div>
           </div>
 
