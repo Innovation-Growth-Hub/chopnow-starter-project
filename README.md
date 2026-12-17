@@ -47,7 +47,7 @@ Open your code editor and look for the `// TODO:` comments inside `src/app/page.
 ### Level 1: Fetching & Rendering Data
 
 Right now, the menu is showing dummy text. Let's fix that.
-- [ ] **Fetch the Menu:** Inside `src/app/page.js`, use `useEffect` and `fetch('/menu.json')` to load the 12 local meals and store them in the `meals` state array.
+- [✅] **Fetch the Menu:** Inside `src/app/page.js`, use `useEffect` and `fetch('/menu.json')` to load the 12 local meals and store them in the `meals` state array.
 - [ ] **Render the Grid:** Replace the single `<FoodCard />` in `page.js` by mapping over your meals array so all 12 dishes appear on screen. *(Don't forget the `key` prop!)*
 - [ ] **Wire up `<FoodCard />` Props:** Inside `src/components/FoodCard.jsx`, replace all the hardcoded text with real data from the `meal` object (`name`, `category`, `price`, `prepTimeMins`, `rating`, `image`, `description`).
 - [ ] **Render the Tags:** Map through `meal.tags` inside `<FoodCard />` and render each tag as a neat little badge.
